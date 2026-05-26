@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wave Player - Minimalist Music</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'SF Pro Display', -apple-system, sans-serif;
+            background: #0a0a0a;
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .player {
+            max-width: 400px;
+            width: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 30px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(102, 126, 234, 0.4);
+        }
+        .album-art {
+            width: 100%;
+            aspect-ratio: 1;
+            background: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%);
+            border-radius: 20px;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 120px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        .song-info {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .song-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .artist {
+            font-size: 16px;
+            opacity: 0.8;
+        }
+        .progress-container {
+            margin: 30px 0;
+        }
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 3px;
+            cursor: pointer;
+            position: relative;
+            margin-bottom: 10px;
+        }
+        .progress {
+            height: 100%;
+            background: #fff;
+            border-radius: 3px;
+            width: 30%;
+            position: relative;
+        }
+        .progress::after {
+            content: '';
+            position: absolute;
+            right: -6px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 12px;
+            height: 12px;
+            background: #fff;
+            border-radius: 50%;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+        .time {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            opacity: 0.8;
+        }
+        .controls {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            margin: 30px 0;
+        }
+        .control-btn {
+            width: 50px;
+            height: 50px;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            border-radius: 50%;
+            color: #fff;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .control-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.1);
+        }
+        .play-btn {
+            width: 70px;
+            height: 70px;
+            background: #fff;
+            color: #667eea;
+            font-size: 28px;
+        }
+        .play-btn:hover {
+            background: #fff;
+            transform: scale(1.1);
+        }
+        .volume-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        .volume-icon {
+            font-size: 20px;
+        }
+        .volume-slider {
+            flex: 1;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 3px;
+            outline: none;
+            -webkit-appearance: none;
+        }
+        .volume-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 14px;
+            height: 14px;
+            background: #fff;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+        .playlist {
+            margin-top: 30px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        .playlist-item {
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .playlist-item:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        .playlist-item.active {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        .playlist-icon {
+            font-size: 24px;
+        }
+        .playlist-info {
+            flex: 1;
+        }
+        .playlist-title {
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .playlist-artist {
+            font-size: 12px;
+            opacity: 0.7;
+        }
+    </style>
+</head>
+<body>
+    <div class="player">
+        <div class="album-art" id="albumArt">🎵</div>
+        
+        <div class="song-info">
+            <div class="song-title" id="songTitle">Midnight Dreams</div>
+            <div class="artist" id="artist">The Synthwave</div>
+        </div>
+        
+        <div class="progress-container">
+            <div class="progress-bar" onclick="seek(event)">
+                <div class="progress" id="progress"></div>
+            </div>
+            <div class="time">
+                <span id="currentTime">1:23</span>
+                <span id="duration">4:56</span>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <button class="control-btn" onclick="previous()">⏮️</button>
+            <button class="control-btn play-btn" id="playBtn" onclick="togglePlay()">▶️</button>
+            <button class="control-btn" onclick="next()">⏭️</button>
+        </div>
+        
+        <div class="volume-container">
+            <span class="volume-icon">🔊</span>
+            <input type="range" class="volume-slider" min="0" max="100" value="70" onchange="changeVolume(this.value)">
+        </div>
+        
+        <div class="playlist">
+            <div class="playlist-item active" onclick="playSong(0)">
+                <span class="playlist-icon">🎵</span>
+                <div class="playlist-info">
+                    <div class="playlist-title">Midnight Dreams</div>
+                    <div class="playlist-artist">The Synthwave</div>
+                </div>
+            </div>
+            <div class="playlist-item" onclick="playSong(1)">
+                <span class="playlist-icon">🎸</span>
+                <div class="playlist-info">
+                    <div class="playlist-title">Electric Sunset</div>
+                    <div class="playlist-artist">Neon Riders</div>
+                </div>
+            </div>
+            <div class="playlist-item" onclick="playSong(2)">
+                <span class="playlist-icon">🎹</span>
+                <div class="playlist-info">
+                    <div class="playlist-title">Digital Love</div>
+                    <div class="playlist-artist">Cyber Dreams</div>
+                </div>
+            </div>
+            <div class="playlist-item" onclick="playSong(3)">
+                <span class="playlist-icon">🎧</span>
+                <div class="playlist-info">
+                    <div class="playlist-title">Neon Nights</div>
+                    <div class="playlist-artist">Retro Wave</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const songs = [
+            { title: 'Midnight Dreams', artist: 'The Synthwave', icon: '🎵', duration: 296 },
+            { title: 'Electric Sunset', artist: 'Neon Riders', icon: '🎸', duration: 234 },
+            { title: 'Digital Love', artist: 'Cyber Dreams', icon: '🎹', duration: 312 },
+            { title: 'Neon Nights', artist: 'Retro Wave', icon: '🎧', duration: 278 }
+        ];
+        
+        let currentSong = 0;
+        let isPlaying = false;
+        let currentTime = 83;
+        let interval = null;
+        
+        function togglePlay() {
+            isPlaying = !isPlaying;
+            const playBtn = document.getElementById('playBtn');
+            playBtn.textContent = isPlaying ? '⏸️' : '▶️';
+            
+            if (isPlaying) {
+                interval = setInterval(() => {
+                    currentTime++;
+                    if (currentTime >= songs[currentSong].duration) {
+                        next();
+                    }
+                    updateProgress();
+                }, 1000);
+            } else {
+                clearInterval(interval);
+            }
+        }
+        
+        function updateProgress() {
+            const progress = (currentTime / songs[currentSong].duration) * 100;
+            document.getElementById('progress').style.width = progress + '%';
+            document.getElementById('currentTime').textContent = formatTime(currentTime);
+        }
+        
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            return `${mins}:${secs.toString().padStart(2, '0')}`;
+        }
+        
+        function playSong(index) {
+            currentSong = index;
+            currentTime = 0;
+            
+            const song = songs[index];
+            document.getElementById('songTitle').textContent = song.title;
+            document.getElementById('artist').textContent = song.artist;
+            document.getElementById('albumArt').textContent = song.icon;
+            document.getElementById('duration').textContent = formatTime(song.duration);
+            
+            document.querySelectorAll('.playlist-item').forEach((item, i) => {
+                item.classList.toggle('active', i === index);
+            });
+            
+            updateProgress();
+            
+            if (isPlaying) {
+                clearInterval(interval);
+                togglePlay();
+                togglePlay();
+            }
+        }
+        
+        function next() {
+            playSong((currentSong + 1) % songs.length);
+            if (isPlaying) {
+                clearInterval(interval);
+                isPlaying = false;
+                togglePlay();
+            }
+        }
+        
+        function previous() {
+            playSong((currentSong - 1 + songs.length) % songs.length);
+            if (isPlaying) {
+                clearInterval(interval);
+                isPlaying = false;
+                togglePlay();
+            }
+        }
+        
+        function seek(event) {
+            const bar = event.currentTarget;
+            const clickX = event.offsetX;
+            const width = bar.offsetWidth;
+            const percentage = clickX / width;
+            currentTime = Math.floor(percentage * songs[currentSong].duration);
+            updateProgress();
+        }
+        
+        function changeVolume(value) {
+            console.log('Volume:', value);
+        }
+        
+        updateProgress();
+    </script>
+</body>
+</html>
